@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1116">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="六级单词">
+<meta name="format-detection" content="telephone=no">
+<title>六级单词</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== 学习 ========== -->
+<section class="screen active" id="screen-learn">
+  <div class="study-top">
+    <div class="study-progress">
+      <div class="bar"><i id="learnBar"></i></div>
+      <div class="study-meta">
+        <span id="learnCount">0 / 0</span>
+        <span class="dot">·</span>
+        <span id="learnMode">认词</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnShuffle" title="随机换一批" aria-label="随机换一批">
+        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7M21 16v5h-5M14 14l7 7M3 8V3h5M10 10L3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSpeakToggle" title="自动发音">🔈</button>
+    </div>
+  </div>
+
+  <div class="card-wrap" id="cardWrap">
+    <div class="card" id="card">
+      <div class="card-inner" id="cardInner">
+        <div class="word-line">
+          <h1 class="word" id="word">—</h1>
+          <button class="play" id="btnPlay" aria-label="发音">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="phonetic" id="phonetic"></div>
+        <div class="reveal" id="reveal">
+          <div class="meaning" id="meaning"></div>
+          <div class="example" id="example"></div>
+          <div class="real-box" id="realBox"></div>
+        </div>
+        <div class="hint" id="hint">轻点卡片查看释义</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="answers" id="answers">
+    <button class="ans ans-again" data-rate="0"><b>不认识</b><small>1</small></button>
+    <button class="ans ans-hard" data-rate="1"><b>模糊</b><small>2</small></button>
+    <button class="ans ans-good" data-rate="2"><b>认识</b><small>3</small></button>
+  </div>
+
+  <div class="next-bar" id="nextBar">
+    <div class="next-row">
+      <button class="next-pause" id="btnPause">暂停</button>
+      <button class="next-btn" id="btnNext">下一个<span class="next-count" id="nextCount">5s</span></button>
+    </div>
+    <div class="next-prog"><i id="nextProg"></i></div>
+  </div>
+
+  <div class="spell-box" id="spellBox">
+    <div class="spell-prompt" id="spellPrompt"></div>
+    <input id="spellInput" type="text" inputmode="latin" autocomplete="off" autocorrect="off"
+           autocapitalize="off" spellcheck="false" placeholder="输入英文拼写">
+    <button class="spell-submit" id="spellSubmit">检查</button>
+    <div class="spell-result" id="spellResult"></div>
+  </div>
+</section>
+
+<!-- ========== 完成 ========== -->
+<section class="screen" id="screen-done">
+  <div class="done-wrap">
+    <div class="done-emoji" id="doneEmoji">🎉</div>
+    <h2 id="doneTitle">今日任务完成</h2>
+    <p class="done-sub" id="doneSub"></p>
+    <div class="done-grid">
+      <div><b id="doneNew">0</b><span>新词</span></div>
+      <div><b id="doneReview">0</b><span>复习</span></div>
+      <div><b id="doneAcc">0%</b><span>正确率</span></div>
+      <div><b id="doneStreak">0</b><span>连续天数</span></div>
+    </div>
+    <button class="btn-primary" id="btnExtra">再来 10 个新词</button>
+    <button class="btn-ghost" id="btnToLib">去看看词库</button>
+  </div>
+</section>
+
+<!-- ========== 测试 ========== -->
+<section class="screen" id="screen-quiz">
+  <div class="page-head">
+    <h2>测试</h2>
+    <div class="seg" id="quizRange">
+      <button data-range="all" class="on">全部</button>
+      <button data-range="learned">学过的</button>
+    </div>
+  </div>
+  <div class="quiz-scroll" id="quizScroll"></div>
+</section>
+
+<!-- ========== 听力 ========== -->
+<section class="screen" id="screen-listen">
+  <div class="page-head">
+    <h2 id="listenTitle">听力</h2>
+    <button class="listen-back" id="listenBack" hidden>‹ 返回</button>
+  </div>
+  <div class="listen-scroll" id="listenScroll"></div>
+</section>
+
+<!-- ========== 阅读 ========== -->
+<section class="screen" id="screen-read">
+  <div class="page-head">
+    <h2 id="readTitle">阅读</h2>
+    <button class="listen-back" id="readBack" hidden>‹ 返回</button>
+  </div>
+  <div class="read-scroll" id="readScroll"></div>
+</section>
+
+<!-- ========== 翻译 / 写作 ========== -->
+<section class="screen" id="screen-write">
+  <div class="page-head">
+    <h2 id="twTitle">翻译</h2>
+    <div class="seg" id="twSeg">
+      <button data-tab="tr" class="on">翻译</button>
+      <button data-tab="wr">写作</button>
+      <button data-tab="hot">热词</button>
+    </div>
+  </div>
+  <div class="tw-scroll" id="twScroll"></div>
+</section>
+
+<!-- ========== 词库 ========== -->
+<section class="screen" id="screen-lib">
+  <div class="page-head">
+    <h2>词库</h2>
+    <div class="seg" id="libSeg">
+      <button data-tab="units" class="on">分组</button>
+      <button data-tab="unknown">不认识</button>
+      <button data-tab="vague">模糊</button>
+      <button data-tab="known">认识</button>
+      <button data-tab="all">全部</button>
+    </div>
+  </div>
+  <div class="lib-summary" id="libSummary"></div>
+  <div class="lib-scroll" id="libScroll"></div>
+</section>
+
+<!-- ========== 统计 ========== -->
+<section class="screen" id="screen-stats">
+  <div class="page-head"><h2>统计</h2></div>
+  <div class="stats-scroll" id="statsScroll"></div>
+</section>
+
+<!-- ========== 设置 ========== -->
+<section class="screen" id="screen-me">
+  <div class="page-head"><h2>设置</h2></div>
+  <div class="me-scroll">
+
+    <div class="group">
+      <div class="group-title">每日计划</div>
+      <div class="row">
+        <span>每天新词</span>
+        <div class="stepper" data-key="dailyNew" data-step="5" data-min="5" data-max="100">
+          <button data-op="-">−</button><b id="valDailyNew">20</b><button data-op="+">＋</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>每日复习上限</span>
+        <div class="stepper" data-key="dailyReviewLimit" data-step="50" data-min="50" data-max="600">
+          <button data-op="-">−</button><b id="valDailyReviewLimit">200</b><button data-op="+">＋</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>学习模式</span>
+        <div class="seg small" id="modeSeg">
+          <button data-mode="recall" class="on">认词</button>
+          <button data-mode="spell">拼写</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>出词顺序</span>
+        <div class="seg small" id="orderSeg">
+          <button data-order="random" class="on">随机</button>
+          <button data-order="alpha">A→Z</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">偏好</div>
+      <div class="row">
+        <span>自动发音</span>
+        <label class="switch"><input type="checkbox" id="optAutoSpeak"><i></i></label>
+      </div>
+      <div class="row">
+        <span>显示音标</span>
+        <label class="switch"><input type="checkbox" id="optPhonetic"><i></i></label>
+      </div>
+      <div class="row">
+        <span>点词查义</span>
+        <label class="switch"><input type="checkbox" id="optTapLookup"><i></i></label>
+      </div>
+      <div class="row">
+        <span>阅读中文翻译</span>
+        <label class="switch"><input type="checkbox" id="optReadCn"><i></i></label>
+      </div>
+      <div class="row">
+        <span>翻译小窗</span>
+        <label class="switch"><input type="checkbox" id="optTrWin"><i></i></label>
+      </div>
+      <div class="row">
+        <span>深色模式</span>
+        <div class="seg small" id="themeSeg">
+          <button data-theme="auto" class="on">自动</button>
+          <button data-theme="dark">深色</button>
+          <button data-theme="light">浅色</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>发音语速</span>
+        <div class="seg small" id="rateSeg">
+          <button data-rate="0.75">慢</button>
+          <button data-rate="1" class="on">正常</button>
+          <button data-rate="1.25">快</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>发音来源</span>
+        <div class="seg small" id="ttsSeg">
+          <button data-tts="audio" class="on">真人录音</button>
+          <button data-tts="system">系统朗读</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">数据</div>
+      <div class="row tap" id="btnOffline"><span>下载全部离线资料</span><span class="chev" id="offlineState">›</span></div>
+      <div class="off-wrap" id="offWrap" hidden>
+        <div class="off-bar"><i id="offBar"></i></div>
+        <div class="off-txt" id="offTxt"></div>
+      </div>
+      <div class="row tap" id="btnClearOffline"><span>清除离线资料</span><span class="chev">›</span></div>
+      <div class="row tap" id="btnExport"><span>导出学习记录</span><span class="chev">›</span></div>
+      <div class="row tap" id="btnImport"><span>从备份恢复</span><span class="chev">›</span></div>
+      <div class="row tap danger" id="btnReset"><span>清空所有进度</span><span class="chev">›</span></div>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+
+    <p class="footnote">数据只保存在这台手机的浏览器里，不会上传。换手机前记得导出备份。<br>版本 1.0 · 词库 <span id="libCount"></span> 词</p>
+  </div>
+</section>
+
+<!-- ========== 底部导航 ========== -->
+<nav class="tabbar" id="tabbar">
+  <button data-screen="learn" class="on">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    <span>学习</span>
+  </button>
+  <button data-screen="quiz">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 13h8M8 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>测试</span>
+  </button>
+  <button data-screen="listen">
+    <svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.5" y="13" width="4" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="17.5" y="13" width="4" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+    <span>听力</span>
+  </button>
+  <button data-screen="read">
+    <svg viewBox="0 0 24 24"><path d="M4 4.5h7a2 2 0 0 1 2 2V20a2.6 2.6 0 0 0-2.6-2.6H4V4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 4.5h-7a2 2 0 0 0-2 2V20a2.6 2.6 0 0 1 2.6-2.6H20V4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>阅读</span>
+  </button>
+  <button data-screen="write">
+    <svg viewBox="0 0 24 24"><path d="M4 6h9M4 12h7M4 18h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15.5 17.5 21 12l-2.5-2.5L13 15v3.5h2.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>译写</span>
+  </button>
+  <button data-screen="lib">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>词库</span>
+  </button>
+  <button data-screen="stats">
+    <svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>统计</span>
+  </button>
+  <button data-screen="me">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>设置</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="words.js"></script>
+<script src="hotwords.js"></script>
+<script src="offline.js"></script>
+<script src="app.js"></script>
+<script src="split.js"></script>
+<script src="read.js"></script>
+<script src="quiz.js"></script>
+<script src="listen.js"></script>
+<script src="twij.js"></script>
+<script src="lookup.js"></script>
+<script src="trwin.js"></script>
+</body>
+</html>
